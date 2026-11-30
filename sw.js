@@ -1,7 +1,8 @@
 // Offline support: use the network when it works, fall back to the saved copy.
-const CACHE = 'sprout-v1';
+const CACHE = 'sprout-v2';
 const FILES = [
   './', 'index.html', 'styles.css', 'logic.js', 'lessons.js', 'app.js',
+  'packs/faith.js', 'packs/philosophy.js', 'packs/history.js', 'packs/culture.js', 'packs/body.js', 'packs/life.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

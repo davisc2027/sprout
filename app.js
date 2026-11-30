@@ -82,9 +82,11 @@
         h('p', { class: 'v-repeat' }, '↻ and around again'));
     } else if (v.kind === 'bars') {
       // Percentages fill against 100; everything else against the biggest bar.
-      const percent = v.items.every((b) => b.display.endsWith('%') && b.value <= 100);
-      const max = percent ? 100 : Math.max(...v.items.map((b) => b.value)) || 1;
-      body = h('div', { class: 'v-bars' }, v.items.map((b) => {
+      // Built-in lessons may leave out the label text; the number is shown instead.
+      const items = v.items.map((b) => ({ ...b, display: b.display ?? String(b.value) }));
+      const percent = items.every((b) => b.display.endsWith('%') && b.value <= 100);
+      const max = percent ? 100 : Math.max(...items.map((b) => b.value)) || 1;
+      body = h('div', { class: 'v-bars' }, items.map((b) => {
         const fill = h('div', { class: 'fill' });
         fill.style.width = `${Math.max(2, (b.value / max) * 100)}%`;
         return h('div', { class: 'bar' },
@@ -100,38 +102,65 @@
 
   // ---- Home ----
 
+  const CATEGORIES = ['Faith', 'Philosophy', 'History', 'Culture', 'Mind', 'Body', 'Life'];
+  // Remembered while the app is open.
+  let filter = 'All';
+  const opened = new Set();
+
+  const categoryOf = (course) => (state.custom.includes(course) ? 'Mine' : course.category);
+
+  // The next unfinished lesson, preferring a course that is already under way.
+  function upNext(courses) {
+    const open = courses.map((course) => ({
+      course,
+      lesson: course.lessons.find((l) => !state.done[lessonKey(course, l)]),
+      started: course.lessons.some((l) => state.done[lessonKey(course, l)]),
+    })).filter((c) => c.lesson);
+    return open.find((c) => c.started) || open[0];
+  }
+
+  function courseBlock(course) {
+    const finished = course.lessons.filter((l) => state.done[lessonKey(course, l)]).length;
+    const category = categoryOf(course);
+    const tone = category === 'Mine' ? 3 : CATEGORIES.indexOf(category) % 4;
+    let armed = false;
+    const block = h('details', { class: `course tone-${tone}`, open: opened.has(course.id) },
+      h('summary', null,
+        h('small', null, category),
+        h('h2', null, course.title),
+        h('p', null, course.blurb),
+        h('small', null, `${finished} of ${course.lessons.length} done`)),
+      h('ul', null, course.lessons.map((lesson) => {
+        const done = Boolean(state.done[lessonKey(course, lesson)]);
+        return h('li', null, h('button', { class: 'lesson', onclick: () => playLesson(course, lesson) },
+          h('span', { class: done ? 'dot done' : 'dot', 'aria-label': done ? 'Done' : 'Not done' }, done ? '✓' : ''),
+          h('span', null, lesson.title),
+          h('span', { class: 'count' }, `${lesson.cards.length} cards`)));
+      })),
+      category === 'Mine' && h('button', {
+        class: 'link',
+        onclick: (event) => {
+          if (!armed) {
+            armed = true;
+            event.target.textContent = 'Tap again to remove this course';
+            return;
+          }
+          removeCourse(course);
+        },
+      }, 'Remove course'));
+    block.addEventListener('toggle', () => (block.open ? opened.add(course.id) : opened.delete(course.id)));
+    return block;
+  }
+
   function home() {
     const due = dueKeys().length;
     const streak = L.currentStreak(state, today());
-
-    const courseBlocks = allCourses().map((course, n) => {
-      const finished = course.lessons.filter((l) => state.done[lessonKey(course, l)]).length;
-      const isCustom = state.custom.includes(course);
-      let armed = false;
-      return h('section', { class: `course tone-${n % 4}` },
-        h('header', null,
-          h('h2', null, course.title),
-          h('p', null, course.blurb),
-          h('small', null, `${finished} of ${course.lessons.length} done`)),
-        h('ul', null, course.lessons.map((lesson) => {
-          const done = Boolean(state.done[lessonKey(course, lesson)]);
-          return h('li', null, h('button', { class: 'lesson', onclick: () => playLesson(course, lesson) },
-            h('span', { class: done ? 'dot done' : 'dot', 'aria-label': done ? 'Done' : 'Not done' }, done ? '✓' : ''),
-            h('span', null, lesson.title),
-            h('span', { class: 'count' }, `${lesson.cards.length} cards`)));
-        })),
-        isCustom && h('button', {
-          class: 'link',
-          onclick: (event) => {
-            if (!armed) {
-              armed = true;
-              event.target.textContent = 'Tap again to remove this course';
-              return;
-            }
-            removeCourse(course);
-          },
-        }, 'Remove course'));
-    });
+    const courses = allCourses();
+    const filters = ['All', ...CATEGORIES, ...(state.custom.length ? ['Mine'] : [])];
+    if (!filters.includes(filter)) filter = 'All';
+    const visible = courses.filter((c) => filter === 'All' || categoryOf(c) === filter);
+    const lessons = visible.flatMap((c) => c.lessons.map((l) => lessonKey(c, l)));
+    const next = upNext(visible);
 
     show(
       h('header', { class: 'top' },
@@ -141,8 +170,24 @@
       h('button', { class: 'review', disabled: due === 0, onclick: playReview },
         h('b', null, due === 0 ? 'Nothing to review' : `Review ${due} question${due === 1 ? '' : 's'}`),
         h('span', null, due === 0 ? 'Questions come back here after you finish lessons.' : 'A quick round to keep it in your head.')),
-      ...courseBlocks,
+      next && h('button', { class: 'upnext', onclick: () => playLesson(next.course, next.lesson) },
+        h('small', null, `Up next · ${next.course.title}`),
+        h('b', null, next.lesson.title)),
+      h('nav', { class: 'chips', 'aria-label': 'Categories' }, filters.map((name) =>
+        h('button', {
+          class: name === filter ? 'chip on' : 'chip',
+          'aria-pressed': String(name === filter),
+          onclick: () => {
+            filter = name;
+            const y = window.scrollY;
+            home();
+            window.scrollTo(0, y);
+          },
+        }, name))),
+      h('p', { class: 'note' }, `${lessons.filter((k) => state.done[k]).length} of ${lessons.length} lessons done`),
+      ...visible.map(courseBlock),
       h('button', { class: 'add', onclick: addCourse }, '+ Add your own topic'),
+      h('button', { class: 'link', onclick: backupScreen }, 'Back up or restore'),
     );
   }
 
@@ -326,6 +371,121 @@
         error,
         h('button', { class: 'next', onclick: importCourse }, 'Add course'),
         h('p', { class: 'note' }, 'AI can get facts wrong, so check anything that matters.')),
+    );
+  }
+
+  // ---- Backup and restore ----
+
+  function backupScreen() {
+    const backup = () => L.makeBackup(state, today());
+    const saveNote = h('p', { class: 'note', role: 'status' });
+    const backupBox = h('textarea', { class: 'backup-text', rows: 6, readonly: true, hidden: true, 'aria-label': 'Backup text' });
+    const file = h('input', { id: 'file', type: 'file', accept: '.txt,.json,text/plain,application/json' });
+    const paste = h('textarea', { id: 'restore-text', rows: 5, placeholder: 'Or paste the backup text here' });
+    const error = h('p', { class: 'warn', role: 'alert', hidden: true });
+    const found = h('p', { class: 'note', role: 'status' });
+    const confirm = h('button', { class: 'next', hidden: true, onclick: restore }, 'Replace my progress');
+    let pending = null;
+
+    // iPhone: the share sheet offers "Save to Files". Elsewhere: a normal download.
+    async function saveFile() {
+      const name = `sprout-backup-${today()}.txt`;
+      const data = new File([backup()], name, { type: 'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files: [data] })) {
+        try {
+          await navigator.share({ files: [data] });
+          saveNote.textContent = 'Backup shared. Check that it was saved where you chose.';
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') {
+            saveNote.textContent = 'Cancelled. Nothing was saved.';
+            return;
+          }
+        }
+      }
+      const link = h('a', { href: URL.createObjectURL(data), download: name });
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      saveNote.textContent = `Download started: ${name}`;
+    }
+
+    async function copyText() {
+      const value = backup();
+      try {
+        await navigator.clipboard.writeText(value);
+        saveNote.textContent = 'Copied. Paste it into a note and keep it.';
+      } catch (e) {
+        backupBox.value = value;
+        backupBox.hidden = false;
+        backupBox.select();
+        saveNote.textContent = 'Select the text below and copy it.';
+      }
+    }
+
+    // Reading a backup only describes it. Nothing changes until it is confirmed.
+    function check(raw) {
+      pending = null;
+      confirm.hidden = true;
+      error.hidden = true;
+      found.textContent = '';
+      if (!raw.trim()) return;
+      try {
+        pending = L.parseBackup(raw);
+      } catch (e) {
+        error.textContent = e.message;
+        error.hidden = false;
+        return;
+      }
+      const lessons = Object.keys(pending.state.done).length;
+      const topics = pending.state.custom.length;
+      found.textContent = `Backup from ${pending.saved}: ${lessons} lesson${lessons === 1 ? '' : 's'} done, `
+        + `${topics} added topic${topics === 1 ? '' : 's'}. Restoring replaces everything in Sprout on this device.`;
+      confirm.hidden = false;
+    }
+
+    function restore() {
+      if (!pending) return;
+      state = pending.state;
+      save();
+      home();
+    }
+
+    file.addEventListener('change', async () => {
+      const chosen = file.files[0];
+      if (!chosen) return;
+      paste.value = '';
+      try {
+        check(await chosen.text());
+      } catch (e) {
+        error.textContent = 'That file could not be read.';
+        error.hidden = false;
+      }
+    });
+    paste.addEventListener('input', () => {
+      file.value = '';
+      check(paste.value);
+    });
+
+    show(
+      h('header', { class: 'player-top' },
+        h('button', { class: 'close', 'aria-label': 'Close', onclick: home }, '✕'),
+        h('h1', null, 'Backup')),
+      h('div', { class: 'form' },
+        h('h2', null, 'Save a backup'),
+        h('p', { class: 'note' }, 'Includes your progress, streak and added topics.'),
+        h('button', { class: 'next', onclick: saveFile }, 'Save backup file'),
+        h('button', { class: 'back', onclick: copyText }, 'Copy as text'),
+        saveNote,
+        backupBox,
+        h('h2', null, 'Restore'),
+        h('label', { for: 'file' }, 'Choose a backup file'),
+        file,
+        paste,
+        error,
+        found,
+        confirm),
     );
   }
 

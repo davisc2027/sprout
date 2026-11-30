@@ -78,7 +78,8 @@
       out.items = list(v.items, `${where} items`, 2, 6).map((b) => ({
         label: text(b && b.label, `${where} bar label`, 40),
         value: number(b.value, `${where} bar value`),
-        display: b.display === undefined ? String(b.value) : text(b.display, `${where} bar display`, 16),
+        // Cut to the same limit as typed text, so a saved course passes this check again.
+        display: b.display === undefined ? String(b.value).slice(0, 16) : text(b.display, `${where} bar display`, 16),
       }));
     } else if (v.kind === 'compare') {
       for (const side of ['left', 'right']) {
@@ -138,6 +139,54 @@
     };
   }
 
+  // ---- Backups ----
+
+  function makeBackup(state, today) {
+    return JSON.stringify({ app: 'sprout', version: 1, saved: today, state });
+  }
+
+  const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const isCount = (v) => Number.isInteger(v) && v >= 0;
+  const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+
+  // Takes backup text and returns { saved, state }, or throws a readable error.
+  function parseBackup(raw) {
+    let data;
+    try {
+      data = JSON.parse(raw.trim());
+    } catch (e) {
+      throw new Error('That is not a complete Sprout backup.');
+    }
+    if (!isObject(data) || data.app !== 'sprout') throw new Error('That is not a Sprout backup.');
+    if (data.version !== 1) throw new Error('This backup was made by a different version of Sprout.');
+
+    const s = data.state;
+    const damaged = () => { throw new Error('This backup is damaged.'); };
+    if (!isDay(data.saved) || !isObject(s) || !isObject(s.done) || !isObject(s.reviews)
+      || !Array.isArray(s.custom) || !isCount(s.streak) || !(s.lastDay === null || isDay(s.lastDay))) damaged();
+
+    const done = {};
+    for (const [key, day] of Object.entries(s.done)) {
+      if (!/^[\w-]+\/[\w-]+$/.test(key) || !isDay(day)) damaged();
+      done[key] = day;
+    }
+    const reviews = {};
+    for (const [key, item] of Object.entries(s.reviews)) {
+      if (!/^[\w-]+\/[\w-]+\/\d+$/.test(key) || !isObject(item) || !isDay(item.due)
+        || !isCount(item.box) || item.box >= INTERVALS.length) damaged();
+      reviews[key] = { box: item.box, due: item.due };
+    }
+    const custom = s.custom.map((c) => {
+      if (!isObject(c) || !/^my-[a-z0-9]+$/.test(c.id)) damaged();
+      const clean = parseCourse(JSON.stringify(c));
+      clean.id = c.id;
+      clean.lessons.forEach((l, i) => { l.id = `l${i}`; });
+      return clean;
+    });
+
+    return { saved: data.saved, state: { done, reviews, streak: s.streak, lastDay: s.lastDay, custom } };
+  }
+
   function buildPrompt(topic) {
     return `Write a short visual course about: ${topic}
 
@@ -161,7 +210,7 @@ Rules:
 
   const api = {
     INTERVALS, dayString, addDays, firstAnswer, reviewAnswer,
-    bumpStreak, currentStreak, parseCourse, buildPrompt,
+    bumpStreak, currentStreak, parseCourse, buildPrompt, makeBackup, parseBackup,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;

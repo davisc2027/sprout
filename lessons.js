@@ -1,4 +1,4 @@
-// Starter courses. Ids must stay the same once used, because progress is saved under them.
+// Card helpers and the first courses. More courses are in packs/. Ids must stay the same once used, because progress is saved under them.
 (function (root) {
   'use strict';
 
@@ -8,6 +8,7 @@
   const courses = [
     {
       id: 'memory',
+      category: 'Mind',
       title: 'Make It Stick',
       blurb: 'How memory fades, and what actually keeps things in your head.',
       lessons: [
@@ -37,6 +38,7 @@
     },
     {
       id: 'compound',
+      category: 'Life',
       title: 'Compound Growth',
       blurb: 'The maths of growth that builds on itself.',
       lessons: [
@@ -56,6 +58,7 @@
     },
     {
       id: 'thinking',
+      category: 'Mind',
       title: 'Thinking Traps',
       blurb: 'Common shortcuts that quietly bend your judgement.',
       lessons: [
@@ -82,6 +85,6 @@
     },
   ];
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = courses;
-  else root.COURSES = courses;
-})(this);
+  root.Card = { idea, quiz };
+  root.COURSES = courses;
+})(window);
