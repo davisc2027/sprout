@@ -58,7 +58,7 @@
           cards: [
             idea('The Cadaver Synod', 'In 897 Pope Stephen VI had his dead predecessor Formosus dug up, dressed and put on trial. The corpse lost.', { kind: 'big', value: '897', label: 'A pope’s corpse stands trial' }),
             idea('Flat earth myth', 'Educated medieval Europeans generally knew the Earth was round. The idea that Columbus proved it is a much later myth.'),
-            idea('Mansa Musa', 'On his 1324 pilgrimage to Mecca, the ruler of Mali spent and gave so much gold in Cairo that its value there fell for years.'),
+            idea('Mansa Musa', 'On his 1324 pilgrimage to Mecca, the ruler of Mali spent and gave much gold in Cairo. One writer reported that its value there stayed low for about twelve years, though historians dispute how long.'),
             idea('Three popes', 'In the early 1400s three men claimed to be pope at once. The Council of Constance (1414–1418) ended the schism.'),
             idea('Viking helmets', 'There is no evidence Viking warriors wore horned helmets. Nineteenth-century art and opera popularised the look.'),
             quiz('Mansa Musa ruled…', ['Mali', 'Persia', 'Spain'], 0, 'He is often described as one of the richest people in history.'),
@@ -135,7 +135,7 @@
           title: 'Four classics',
           cards: [
             idea('Ship of Theseus', 'Replace a ship’s planks one by one until none are original. Is it the same ship? What if someone rebuilds one from the old planks?'),
-            idea('Trolley problem', 'Introduced by Philippa Foot in 1967: may you divert a runaway trolley so that it kills one person instead of five? Later versions ask whether pushing someone is different.'),
+            idea('Trolley problem', 'Made famous by Philippa Foot’s 1967 version, though earlier ones exist: may you divert a runaway trolley so that it kills one person instead of five? Later versions ask whether pushing someone is different.'),
             idea('Experience machine', 'Robert Nozick asked whether you would plug into a machine giving any experience you like. If not, you may value more than pleasant feelings.'),
             idea('Veil of ignorance', 'John Rawls: design society without knowing who you will be in it. What rules would you choose?', { kind: 'steps', items: ['Forget your position', 'Choose the rules', 'Then find out who you are'] }),
             quiz('The veil of ignorance belongs to…', ['Rawls', 'Nozick', 'Foot'], 0, 'It is from A Theory of Justice, 1971.'),
@@ -147,10 +147,10 @@
           title: 'Razors, wagers, guillotines',
           cards: [
             idea('Occam’s razor', 'Do not multiply assumptions without need. It favours simpler explanations that do the same work; it does not prove them true.'),
-            idea('Hanlon’s razor', 'A modern adage: do not attribute to malice what can be explained by carelessness or ignorance.'),
+            idea('Hanlon’s razor', 'A modern adage: do not attribute to malice what can be explained by stupidity or carelessness.'),
             idea('Pascal’s wager', 'If God exists, belief gains infinitely; if not, little is lost. A famous objection asks: which god?', { kind: 'compare', left: { title: 'Believe', items: ['God exists: infinite gain', 'Otherwise: small loss'] }, right: { title: 'Do not', items: ['God exists: great loss', 'Otherwise: small gain'] } }),
             idea('Hume’s guillotine', 'You cannot derive what ought to be from what is without adding a premise about value.'),
-            idea('Buridan’s donkey', 'A perfectly rational donkey midway between two identical bales of hay starves, having no reason to choose either.'),
+            idea('Buridan’s donkey', 'A perfectly rational donkey midway between two equal temptations dies, having no reason to choose either. It is told with two bales of hay, or with hay and water.'),
             quiz('“It is natural, so it is right” runs into…', ['Hume’s is–ought gap', 'Occam’s razor', 'Buridan’s donkey'], 0, 'A value premise is missing.'),
             quiz('Your friend did not reply, so you assume spite. Which razor helps?', ['Hanlon’s', 'Occam’s alone', 'None exists'], 0, 'They were probably just busy.'),
           ],

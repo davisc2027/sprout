@@ -34,10 +34,10 @@
           id: 'dante',
           title: 'Dante and Shakespeare',
           cards: [
-            idea('The Divine Comedy', 'Dante’s poem in 100 cantos travels through three realms. Virgil guides him through the first two, Beatrice through Paradise.', { kind: 'steps', items: ['Inferno: Hell', 'Purgatorio: Purgatory', 'Paradiso: Heaven'] }),
+            idea('The Divine Comedy', 'Dante’s poem in 100 cantos travels through three realms. Virgil guides him through Hell and up Mount Purgatory, Beatrice leads him into Paradise, and Saint Bernard takes over near the end.', { kind: 'steps', items: ['Inferno: Hell', 'Purgatorio: Purgatory', 'Paradiso: Heaven'] }),
             idea('Shakespeare (1564–1616)', 'Poet and playwright of comedies, histories and tragedies, plus 154 sonnets.'),
             idea('Four great tragedies', 'Each turns on a flaw or pressure that undoes a great person.', { kind: 'compare', left: { title: 'Play', items: ['Hamlet', 'Othello', 'Macbeth', 'King Lear'] }, right: { title: 'Theme', items: ['Delay, revenge', 'Jealousy', 'Ambition', 'Pride, family'] } }),
-            quiz('Who guides Dante through Hell?', ['Virgil', 'Beatrice', 'Aquinas'], 0, 'Beatrice takes over for Paradise.'),
+            quiz('Who guides Dante through Hell?', ['Virgil', 'Beatrice', 'Aquinas'], 0, 'Beatrice takes over near the top of Purgatory.'),
             quiz('Which tragedy centres on ambition?', ['Macbeth', 'Othello', 'King Lear'], 0, 'Macbeth murders his way to a crown.'),
           ],
         },

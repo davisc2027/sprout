@@ -77,11 +77,11 @@
           id: 'fall',
           title: 'Division and fall',
           cards: [
-            idea('Constantine', 'He legalised Christianity with the Edict of Milan in 313 and founded Constantinople as a new capital.'),
+            idea('Constantine', 'In 313 Constantine and his co-emperor Licinius agreed to tolerate Christianity, in what is called the Edict of Milan. A decree of 311 had already moved to end persecution. Constantine later founded Constantinople.'),
             idea('Two halves', 'The empire came to be governed as West and East. The West weakened under invasions, money trouble and political turmoil.', { kind: 'compare', left: { title: 'West', items: ['Capital moved from Rome', 'Ends in 476'] }, right: { title: 'East (Byzantine)', items: ['Constantinople', 'Lasts to 1453'] } }),
             idea('476', 'The Germanic leader Odoacer deposed the last western emperor, Romulus Augustulus. Historians debate how sharp a break this was.'),
             quiz('When did Constantinople fall to the Ottomans?', ['1453', '476', '1066'], 0, 'The eastern empire outlived the western by nearly a thousand years.'),
-            quiz('The Edict of Milan…', ['Granted toleration to Christianity', 'Banned Christianity', 'Divided Gaul'], 0, 'It ended official persecution.'),
+            quiz('The Edict of Milan…', ['Granted toleration to Christianity', 'Banned Christianity', 'Divided Gaul'], 0, 'It confirmed toleration and restored confiscated church property.'),
           ],
         },
       ],
